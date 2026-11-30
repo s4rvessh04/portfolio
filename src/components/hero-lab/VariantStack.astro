@@ -1,0 +1,153 @@
+---
+import LabIdentity from "./LabIdentity.astro";
+---
+<section class="hero-variant measure" aria-labelledby="person-name-c">
+  <LabIdentity suffix="c" />
+
+  <aside class="panel" aria-label="An isometric stack of three layers: edge, service and data">
+    <div class="panel-head">
+      <span class="panel-title">The stack</span>
+      <span class="panel-meta">runtime</span>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 420 440" role="img" aria-label="Three stacked isometric plates labelled edge, service and data">
+        <g class="plate edge">
+          <polygon class="side-l" points="100,75 210,130 210,150 100,95" />
+          <polygon class="side-r" points="320,75 210,130 210,150 320,95" />
+          <polygon class="top" points="210,20 320,75 210,130 100,75" />
+          <polyline class="rim" points="100,75 210,130 320,75" />
+          <text class="plate-label" x="210" y="78" text-anchor="middle">EDGE</text>
+          <text class="plate-sub" x="210" y="94" text-anchor="middle">l4 balancer</text>
+          <circle class="led l1" cx="238" cy="57" r="2.6" />
+          <circle class="led l2" cx="250" cy="57" r="2.6" />
+          <circle class="led l3" cx="262" cy="57" r="2.6" />
+        </g>
+
+        <g class="plate service">
+          <polygon class="side-l" points="100,217 210,272 210,292 100,237" />
+          <polygon class="side-r" points="320,217 210,272 210,292 320,237" />
+          <polygon class="top" points="210,162 320,217 210,272 100,217" />
+          <text class="plate-label" x="210" y="220" text-anchor="middle">SERVICE</text>
+          <text class="plate-sub" x="210" y="236" text-anchor="middle">node.js</text>
+          <circle class="led l1" cx="238" cy="199" r="2.6" />
+          <circle class="led l2" cx="250" cy="199" r="2.6" />
+          <circle class="led l3" cx="262" cy="199" r="2.6" />
+        </g>
+
+        <g class="plate data">
+          <polygon class="side-l" points="100,359 210,414 210,434 100,379" />
+          <polygon class="side-r" points="320,359 210,414 210,434 320,379" />
+          <polygon class="top" points="210,304 320,359 210,414 100,359" />
+          <text class="plate-label" x="210" y="362" text-anchor="middle">DATA</text>
+          <text class="plate-sub" x="210" y="378" text-anchor="middle">postgresql</text>
+          <circle class="led l1" cx="238" cy="341" r="2.6" />
+          <circle class="led l2" cx="250" cy="341" r="2.6" />
+          <circle class="led l3" cx="262" cy="341" r="2.6" />
+        </g>
+      </svg>
+    </div>
+  </aside>
+</section>
+
+<style>
+  .hero-variant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .93fr);
+    gap: clamp(32px, 4.5vw, 88px);
+    align-items: center;
+    margin-top: 64px;
+    padding-block: clamp(48px, 5vw, 80px);
+  }
+  @media (min-width: 60rem) {
+    .hero-variant { min-height: calc(100svh - 64px); }
+  }
+  .panel {
+    min-width: 0;
+    min-height: 540px;
+    min-height: clamp(540px, 60svh, 680px);
+    display: flex;
+    flex-direction: column;
+    background: var(--deck);
+    color: var(--deck-paper);
+    border: 1px solid var(--deck-rule);
+    border-top: 3px solid var(--deck-key);
+    padding: clamp(24px, 2.4vw, 32px);
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--deck-rule);
+  }
+  .panel-title {
+    font: 500 0.95rem/1.2 var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .panel-meta {
+    font: 0.76rem/1 var(--font-mono);
+    color: var(--deck-muted);
+    white-space: nowrap;
+  }
+  .figure {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding-block: 8px;
+    min-height: 0;
+  }
+  .figure svg {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+  }
+  .top { fill: #22342c; stroke: #3f5348; stroke-width: 1; }
+  .side-l { fill: #15231e; stroke: #3f5348; stroke-width: 1; }
+  .side-r { fill: #1a2a24; stroke: #3f5348; stroke-width: 1; }
+  .rim {
+    fill: none;
+    stroke: var(--deck-key);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    opacity: .45;
+    animation: rim 5s ease-in-out infinite;
+  }
+  .plate-label {
+    font: 600 11px var(--font-mono);
+    letter-spacing: .14em;
+    fill: var(--deck-paper);
+  }
+  .plate-sub {
+    font: 400 9px var(--font-mono);
+    letter-spacing: .06em;
+    fill: var(--deck-muted);
+  }
+  .led { fill: var(--deck-key); animation: led 3.4s ease-in-out infinite; }
+  .l2 { animation-delay: .45s; }
+  .l3 { animation-delay: .9s; }
+  .plate { animation: float 8s ease-in-out infinite; }
+  .service { animation-delay: -2.6s; }
+  .data { animation-delay: -5.2s; }
+  @keyframes led {
+    0%, 100% { opacity: .25; }
+    45% { opacity: 1; }
+  }
+  @keyframes rim {
+    0%, 100% { opacity: .22; }
+    50% { opacity: .7; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @media (max-width: 700px) {
+    .hero-variant { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-xl); }
+    .panel { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .led, .rim, .plate { animation: none; }
+    .led { opacity: .85; }
+  }
+</style>

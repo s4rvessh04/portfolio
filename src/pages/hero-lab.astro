@@ -1,0 +1,89 @@
+---
+import Layout from "../layouts/Layout.astro";
+import VariantPath from "../components/hero-lab/VariantPath.astro";
+import VariantConsole from "../components/hero-lab/VariantConsole.astro";
+import VariantStack from "../components/hero-lab/VariantStack.astro";
+
+const variants = [
+  {
+    key: "A",
+    name: "Request path",
+    note: "A packet falls through client → balancer → service → database while the response climbs back.",
+    Component: VariantPath,
+  },
+  {
+    key: "B",
+    name: "Query console",
+    note: "The outbox worker's real polling query, with its plan and a blinking prompt.",
+    Component: VariantConsole,
+  },
+  {
+    key: "C",
+    name: "Isometric stack",
+    note: "Edge, service and data as three floating plates with live indicator lights.",
+    Component: VariantStack,
+  },
+];
+---
+<Layout title="Hero lab — Sarvesh Rane" description="Three experimental introductions for the portfolio." noindex>
+  <div class="lab">
+    <div class="lab-intro measure">
+      <p>Three hero visuals to compare. The name, role, sentence and links stay identical in all three; only the right-hand object changes.</p>
+    </div>
+    {variants.map(({ key, name, note, Component }) => (
+      <section class="lab-block" id={`v-${key.toLowerCase()}`}>
+        <div class="lab-bar measure">
+          <span class="lab-key">{key}</span>
+          <span class="lab-name">{name}</span>
+          <span class="lab-note">{note}</span>
+        </div>
+        <Component />
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style is:global>
+  @font-face {
+    font-family: "Bricolage Name";
+    src: url("/fonts/bricolage-name.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  .lab-intro {
+    padding-top: 96px;
+    padding-bottom: 8px;
+  }
+  .lab-intro p {
+    margin: 0;
+    max-width: 62ch;
+    font: 0.95rem/1.6 var(--font-sans);
+    color: var(--text-body);
+  }
+  .lab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-block: 16px;
+    border-top: 1px solid var(--hairline);
+  }
+  .lab-key {
+    font: 600 0.72rem/1 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--accent);
+  }
+  .lab-name {
+    font: 600 1rem/1.2 var(--font-sans);
+    letter-spacing: -.01em;
+    color: var(--text-ink);
+  }
+  .lab-note {
+    flex: 1 1 100%;
+    font: 0.85rem/1.5 var(--font-sans);
+    color: var(--text-mute);
+  }
+  @media (min-width: 60rem) {
+    .lab-note { flex: 1 1 auto; text-align: right; }
+  }
+</style>

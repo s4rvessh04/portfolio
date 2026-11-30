@@ -1,181 +1,194 @@
 ---
 import { socialLinks } from "../data";
+const email = socialLinks.find((link) => link.icon === "gmail")!.link;
+const pages = [
+  ["Projects", "#work-section"],
+  ["Experience", "#experience-section"],
+  ["Toolkit", "#skills-section"],
+  ["About", "#about-section"],
+];
 ---
 
-<footer
-	class="relative"
-	aria-label="Footer"
-	style="border-top: 1px solid var(--hairline); background: var(--canvas); overflow: hidden;"
->
-	<!-- Bottom ticker — exit telemetry -->
-	<div class="ticker-wrapper" aria-hidden="true" style="border-top: none;">
-		<div class="ticker" style="animation-duration: 40s;">
-			<div class="ticker-group">
-				<span class="eyebrow">open to work</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">navi mumbai · ist (utc+5:30)</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">backend engineering</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">uptime matters</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">say hello ↗</span>
-				<span class="ticker-sep">▸</span>
-			</div>
-			<div class="ticker-group" aria-hidden="true">
-				<span class="eyebrow">open to work</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">navi mumbai · ist (utc+5:30)</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">backend engineering</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">uptime matters</span>
-				<span class="ticker-sep">▸</span>
-				<span class="eyebrow">say hello ↗</span>
-				<span class="ticker-sep">▸</span>
-			</div>
-		</div>
-	</div>
-
-	<!-- Exit statement -->
-	<div class="cta-band" style="padding: var(--space-4xl) var(--space-lg); border: none; border-radius: 0; background: var(--canvas); text-align: left;">
-		<div style="max-width: 1200px; margin: 0 auto;">
-			<p class="eyebrow reveal" style="margin: 0 0 var(--space-lg) 0;">// 05 — exit</p>
-
-			<a
-				href="mailto:sarveshrane2000.dev@gmail.com"
-				class="exit-wordmark reveal stagger-1"
-				aria-label="Email Sarvesh Rane"
-			>
-				sarvesh<span class="exit-dot">.</span>dev<span class="exit-arrow" aria-hidden="true">↗</span>
-			</a>
-
-			<div class="exit-meta reveal stagger-2" style="margin-top: var(--space-md);">
-				<span class="exit-status-dot" aria-hidden="true"></span>
-				<span>open to work</span>
-				<span class="exit-meta-sep" aria-hidden="true">/</span>
-				<span>navi mumbai, ist</span>
-			</div>
-
-			<!-- Links row -->
-			<div class="reveal stagger-3" style="margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--hairline); display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); align-items: center;">
-				<nav aria-label="Footer navigation" style="display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md);">
-					<a href="#" class="footer-link exit-nav-link" aria-label="Back to top">top</a>
-					<a href="#work-section" class="footer-link exit-nav-link">work</a>
-					<a href="#experience-section" class="footer-link exit-nav-link">experience</a>
-					<a href="#skills-section" class="footer-link exit-nav-link">stack</a>
-					<a href="#about-section" class="footer-link exit-nav-link">about</a>
-				</nav>
-				<span class="exit-meta-sep" aria-hidden="true">/</span>
-				<div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
-					{socialLinks.map((social) => (
-						<a
-							href={social.link}
-							target="_blank"
-							rel="noopener noreferrer me"
-							class="social-chip"
-						>
-							<span class="social-chip-label">{social.title}</span>
-							<span class="social-chip-arrow" aria-hidden="true">↗</span>
-						</a>
-					))}
-				</div>
-			</div>
-
-			<!-- Bottom row -->
-			<div style="margin-top: var(--space-xl); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); justify-content: space-between;">
-				<p class="eyebrow" style="margin: 0; color: var(--text-faint);">
-					&copy; {new Date().getFullYear()} Sarvesh Rane
-				</p>
-				<p class="eyebrow" style="margin: 0; color: var(--text-faint);" title="Deployed with Cloudflare Pages Git integration">
-					built on cloudflare pages · edge-deployed
-				</p>
-			</div>
-		</div>
-	</div>
+<footer class="contact-footer" aria-labelledby="contact-title">
+  <div class="cta-band measure">
+    <div class="contact-grid">
+      <div class="invitation">
+        <h2 id="contact-title" class="reveal">Contact</h2>
+        <p>
+          If you’ve tried one of my projects, I’d love to hear how it went. I’m also open to backend roles.
+        </p>
+        <a class="address" href={email}>
+          <span class="email-text">{email.slice(7)}</span>
+          <span class="email-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <nav aria-label="Footer navigation">
+        <h3>On this page</h3>
+        {pages.map(([label, url]) => (
+          <a class="footer-link" href={url}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <nav aria-label="Social profiles">
+        <h3>Find me on</h3>
+        {socialLinks
+          .filter((link) => link.icon !== "gmail")
+          .map((link) => (
+            <a href={link.link} target="_blank" rel="noopener noreferrer me">
+              {link.title}
+            </a>
+          ))}
+      </nav>
+    </div>
+    <div class="signature">
+      <div>
+        <strong>Sarvesh Rane</strong>
+        <span>
+          Navi Mumbai, <span id="footer-time">IST</span>
+        </span>
+      </div>
+      <small>© {new Date().getFullYear()} · Built on Cloudflare Pages</small>
+      <a href="#hero-section">
+        Back to top <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </div>
 </footer>
+<script>
+  const clock = document.getElementById("footer-time");
+  if (clock) {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Asia/Kolkata",
+    });
+    let tick: number;
+    const update = () => {
+      window.clearTimeout(tick);
+      if (document.hidden) return;
 
+      const now = Date.now();
+      clock.textContent = format.format(now) + " IST";
+      tick = window.setTimeout(update, 1000 - (now % 1000));
+    };
+
+    update();
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pageshow", update);
+  }
+</script>
 <style>
-	.exit-wordmark {
-		display: block;
-		font-family: var(--font-mono);
-		font-weight: 600;
-		font-size: clamp(2.5rem, 10vw + 0.5rem, 10rem);
-		line-height: 0.95;
-		letter-spacing: -0.05em;
-		color: var(--text-ink);
-		text-decoration: none;
-		white-space: nowrap;
-		transition: color 200ms var(--ease-out);
-	}
-	.exit-wordmark:hover {
-		color: var(--accent);
-	}
-	.exit-dot {
-		color: var(--accent);
-		transition: color 200ms var(--ease-out);
-	}
-	.exit-wordmark:hover .exit-dot {
-		color: var(--text-ink);
-	}
-	.exit-arrow {
-		font-size: 0.35em;
-		vertical-align: 0.9em;
-		margin-left: 0.08em;
-		color: var(--accent);
-		transition: transform 200ms var(--ease-out);
-	}
-	.exit-wordmark:hover .exit-arrow {
-		transform: translate(0.12em, -0.12em);
-	}
-	.exit-meta {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		letter-spacing: 0.02em;
-		color: var(--text-body);
-		display: flex;
-		align-items: center;
-		gap: var(--space-sm);
-	}
-	.exit-meta-sep {
-		color: var(--text-faint);
-	}
-	.exit-status-dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: var(--status-green);
-		display: inline-block;
-		animation: pulse-dot 2s ease-in-out infinite;
-	}
-	.exit-nav-link {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		letter-spacing: 0.02em;
-		position: relative;
-		padding-left: 14px;
-	}
-	.exit-nav-link::before {
-		content: "▸";
-		position: absolute;
-		left: 0;
-		color: var(--accent);
-		opacity: 0;
-		transition: opacity 150ms var(--ease-out);
-	}
-	.exit-nav-link:hover {
-		color: var(--accent);
-	}
-	.exit-nav-link:hover::before {
-		opacity: 1;
-	}
-	@keyframes pulse-dot {
-		0%, 100% { opacity: 1; }
-		50% { opacity: 0.4; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.exit-status-dot {
-			animation: none;
-		}
-	}
+  .contact-footer {
+    color: var(--text-ink);
+    background: var(--canvas);
+    border-top: 1px solid var(--hairline);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) repeat(2, minmax(0, 0.72fr));
+    gap: clamp(24px, 4vw, 72px);
+    padding-block: clamp(48px, 6vw, 88px);
+    align-items: start;
+  }
+  h2 {
+    font: 400 clamp(2.1rem, 3.6vw, 3.45rem)/1.08 var(--folio-serif);
+    letter-spacing: -0.05em;
+  }
+  .invitation {
+    container-type: inline-size;
+  }
+  .invitation p {
+    max-width: 41ch;
+    margin: 18px 0;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  .address {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .45em;
+    color: var(--accent);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 4px;
+    font-size: clamp(.875rem, 4.7cqi, 1.15rem);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .email-arrow {
+    display: inline-block;
+  }
+  nav {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  h3 {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-body);
+    margin-bottom: 12px;
+  }
+  nav a,
+  .signature a {
+    width: fit-content;
+    padding: 5px 0;
+    font-size: 0.97rem;
+  }
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .address:hover {
+    text-decoration: none;
+  }
+  a:focus-visible {
+    outline-color: var(--accent);
+  }
+  .signature {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    border-top: 1px solid var(--hairline);
+    padding: 22px 0;
+  }
+  .signature div {
+    display: grid;
+    gap: 2px;
+  }
+  .signature div > span,
+  .signature small {
+    font-size: 0.82rem;
+    color: var(--text-body);
+  }
+  #footer-time {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .contact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 20px;
+    }
+    .invitation {
+      grid-column: 1/-1;
+    }
+    .signature small {
+      order: 1;
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .email-arrow {
+      transition: transform 0.2s var(--ease-out);
+    }
+    .address:hover .email-arrow,
+    .address:focus-visible .email-arrow {
+      transform: translate(2px, -2px);
+    }
+  }
 </style>

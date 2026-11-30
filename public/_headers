@@ -1,0 +1,3 @@
+# Design kit examples are reachable by URL for reference.
+/assets/*
+  X-Robots-Tag: noindex

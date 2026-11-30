@@ -9,7 +9,7 @@ export default defineConfig({
 	site: "https://sarveshrane.pages.dev",
 	trailingSlash: "always",
 	integrations: [
-		sitemap(),
+		sitemap({ filter: (page) => new URL(page).pathname !== "/hero-lab/" }),
 	],
 	vite: {
 		plugins: [tailwindcss()],

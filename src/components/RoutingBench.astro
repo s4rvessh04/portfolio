@@ -1,0 +1,428 @@
+---
+/* Isometric projection shared by the chassis, its faceplates and the copper traces. */
+const point = (x: number, y: number, z = 0) => [
+  207 + 0.95 * x - 0.78 * y,
+  59 + 0.37 * x + 0.51 * y - z,
+];
+const vertex = (p: number[]) =>
+  point(p[0], p[1], p[2])
+    .map((n) => +n.toFixed(2))
+    .join(",");
+const polygon = (...corners: number[][]) => corners.map(vertex).join(" ");
+const plane = (x: number, y: number, z: number) =>
+  "matrix(.95 .37 -.78 .51 " + point(x, y, z).join(" ") + ")";
+const front = (x: number, y: number, z: number) =>
+  "matrix(.95 .37 0 1 " + point(x, y, z).join(" ") + ")";
+const blocks = [
+  { x: 29, y: 20, w: 104, d: 68, h: 39, label: "8081" },
+  { x: 165, y: 20, w: 104, d: 68, h: 39, label: "8082" },
+  { x: 55, y: 150, w: 188, d: 62, h: 41, label: "8080" },
+];
+const paths = blocks.slice(0, 2).map((node, i) => {
+  const inlet = node.x + node.w / 2;
+  const outlet = 133 + i * 33;
+  return (
+    "M" +
+    [
+      [outlet, 150, 6],
+      [outlet, 130, 6],
+      [inlet, 111, 6],
+      [inlet, 88, 6],
+    ]
+      .map(vertex)
+      .join(" L")
+  );
+});
+---
+
+<figure class="bench">
+  <div class="bench-heading">
+    <span>Load balancer</span>
+    <span>TCP / round robin</span>
+  </div>
+  <svg
+    class="rig"
+    viewBox="7 10 487 301"
+    role="img"
+    aria-labelledby="rig-title rig-description"
+  >
+    <title id="rig-title">My Layer 4 load balancer</title>
+    <desc id="rig-description">
+      A model of the listener on port 8080, connected to backends on ports 8081
+      and 8082. Each new connection goes to the next backend in turn.
+    </desc>
+    <defs>
+      <pattern
+        id="bench-grid"
+        width="16"
+        height="16"
+        patternUnits="userSpaceOnUse"
+      >
+        <circle cx="1" cy="1" r=".63" fill="var(--rig-grid)" />
+      </pattern>
+      <g id="screw">
+        <circle r="2.1" fill="var(--rig-rim)" />
+        <path d="M-1 .8 1 -.8" stroke="var(--rig-deep)" stroke-width=".8" />
+      </g>
+    </defs>
+    <rect x="7" y="10" width="487" height="301" fill="url(#bench-grid)" />
+    <g stroke-linejoin="round" stroke="var(--rig-edge)" stroke-width=".8">
+      <polygon
+        points={polygon([0, 0, 5], [298, 0, 5], [298, 236, 5], [0, 236, 5])}
+        fill="var(--rig-board)"
+      />
+      <polygon
+        points={polygon(
+          [0, 236, 5],
+          [298, 236, 5],
+          [298, 236, -3],
+          [0, 236, -3],
+        )}
+        fill="var(--rig-side)"
+      />
+      <polygon
+        points={polygon(
+          [298, 0, 5],
+          [298, 236, 5],
+          [298, 236, -3],
+          [298, 0, -3],
+        )}
+        fill="var(--rig-deep)"
+      />
+    </g>
+    <g transform={plane(0, 0, 6)}>
+      <rect
+        x="7"
+        y="7"
+        width="284"
+        height="222"
+        rx="3"
+        fill="none"
+        stroke="var(--rig-edge)"
+        stroke-width=".65"
+      />
+      {[
+        [12, 12],
+        [286, 12],
+        [12, 224],
+        [286, 224],
+      ].map(([x, y]) => (
+        <use href="#screw" x={x} y={y} />
+      ))}
+    </g>
+    {paths.map((d, i) => (
+      <g data-lane={i}>
+        <path d={d} class="trace-case" />
+        <path d={d} class="trace" />
+        <path d={d} pathLength="100" class="packet" />
+      </g>
+    ))}
+    {blocks.map(({ x, y, w, d, h, label }, i) => {
+      const lid = i === 2;
+      return (
+        <g data-module={i} stroke-linejoin="round">
+          <polygon
+            points={polygon(
+              [x, y, h],
+              [x + w, y, h],
+              [x + w, y + d, h],
+              [x, y + d, h],
+            )}
+            class:list={["case-top", { lid }]}
+          />
+          <polygon
+            points={polygon(
+              [x + w, y, h],
+              [x + w, y + d, h],
+              [x + w, y + d, 6],
+              [x + w, y, 6],
+            )}
+            class="case-right"
+          />
+          <polygon
+            points={polygon(
+              [x, y + d, h],
+              [x + w, y + d, h],
+              [x + w, y + d, 6],
+              [x, y + d, 6],
+            )}
+            class="case-front"
+          />
+          <g transform={`matrix(-.78 .51 0 1 ${point(x + w, y, h).join(" ")})`}>
+            {Array.from({ length: 8 }, (_, j) => (
+              <rect
+                x={10 + j * 5.2}
+                y="10"
+                width="2"
+                height="12"
+                rx=".8"
+                fill="var(--rig-slot)"
+              />
+            ))}
+          </g>
+          <g transform={plane(x, y, h + 0.1)}>
+            {[
+              [5, 5],
+              [w - 5, 5],
+              [5, d - 5],
+              [w - 5, d - 5],
+            ].map(([px, py]) => (
+              <use href="#screw" x={px} y={py} />
+            ))}
+            <text
+              x="12"
+              y={lid ? 45 : 44}
+              class:list={["engraving", { large: lid }]}
+            >
+              {lid ? "L4" : label}
+            </text>
+            {lid && (
+              <text x="62" y="43" class="socket-id">
+                :8080
+              </text>
+            )}
+            {Array.from({ length: lid ? 15 : 8 }, (_, j) => (
+              <rect
+                x={w - (lid ? 77 : 42) + j * 4.2}
+                y="13"
+                width="2.1"
+                height={d - 26}
+                rx="1"
+                fill="var(--rig-slot)"
+              />
+            ))}
+          </g>
+          <g transform={front(x, y + d, h)}>
+            <path
+              d={`M0 4h${w}M0 ${h - 10}h${w}`}
+              stroke="var(--rig-edge)"
+              stroke-width=".8"
+            />
+            {Array.from({ length: lid ? 6 : 3 }, (_, j) => (
+              <g transform={`translate(${14 + j * 14},11)`}>
+                <rect
+                  width="11"
+                  height="8"
+                  rx="1"
+                  fill="var(--rig-deep)"
+                  stroke="var(--rig-rim)"
+                  stroke-width=".7"
+                />
+                <path
+                  d="M2 6h7"
+                  stroke="var(--rig-edge)"
+                  stroke-dasharray="1 1"
+                />
+              </g>
+            ))}
+            <rect
+              x={w - 25}
+              y="13"
+              width="12"
+              height="3"
+              rx=".8"
+              class="port-lamp"
+            />
+          </g>
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption>
+    <button type="button" id="route-connection">
+      <span aria-hidden="true">↳</span> Route a connection
+    </button>
+    <output aria-live="polite">Listening on :8080</output>
+  </figcaption>
+  <noscript>
+    <p>Port 8080 routes each new connection to 8081 or 8082 in turn.</p>
+  </noscript>
+</figure>
+<script>
+  const bench = document.querySelector<HTMLElement>(".bench")!;
+  const button = bench.querySelector("button")!;
+  const output = bench.querySelector("output")!;
+  const lanes = bench.querySelectorAll("[data-lane]");
+  const nodes = bench.querySelectorAll("[data-module]");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let next = 0;
+  let timer: number;
+  button.addEventListener("click", () => {
+    clearTimeout(timer);
+    const active = next;
+    next = 1 - next;
+    lanes.forEach((lane, i) => lane.classList.toggle("active", i === active));
+    nodes.forEach((node) => node.classList.remove("receiving"));
+    const delivered = () => {
+      nodes[active].classList.add("receiving");
+      output.textContent = "Received on :" + (8081 + active);
+    };
+    if (motion.matches) delivered();
+    else {
+      output.textContent = "Routing from :8080";
+      timer = window.setTimeout(delivered, 640);
+    }
+  });
+</script>
+<style>
+  .bench {
+    color: var(--deck-paper);
+    background: var(--deck);
+    padding: clamp(12px, 2vw, 24px);
+    align-self: center;
+    min-width: 0;
+    margin: var(--space-sm) 0 0;
+  }
+  .bench-heading,
+  .bench figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bench-heading {
+    border-bottom: 1px solid var(--deck-rule);
+    padding-bottom: 12px;
+  }
+  .bench-heading span:first-child {
+    font-weight: 600;
+  }
+  .bench-heading span:last-child,
+  .bench output {
+    font: 0.78rem var(--font-mono);
+    color: var(--deck-muted);
+  }
+  .rig {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bench figcaption {
+    border-top: 1px solid var(--deck-rule);
+    padding-top: 12px;
+  }
+  .bench button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    border: 1px solid var(--rig-edge);
+    border-radius: 5px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--deck-paper);
+  }
+  .bench button:hover,
+  .bench button:focus-visible {
+    color: var(--deck-key);
+    border-color: currentColor;
+  }
+  .bench button:active {
+    transform: translateY(1px);
+  }
+  .bench button span {
+    color: var(--deck-key);
+  }
+  .trace-case,
+  .trace,
+  .packet {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .trace-case {
+    stroke: var(--rig-deep);
+    stroke-width: 5;
+  }
+  .trace {
+    stroke: var(--rig-rim);
+    stroke-width: 1.5;
+  }
+  .packet {
+    opacity: 0;
+    stroke: var(--deck-key);
+    stroke-width: 3;
+    stroke-dasharray: 8 110;
+  }
+  .case-front,
+  .case-right,
+  .case-top {
+    stroke: var(--rig-edge);
+    stroke-width: 0.9;
+  }
+  .case-front {
+    fill: var(--rig-side);
+  }
+  .case-right {
+    fill: var(--rig-deep);
+  }
+  .case-top {
+    fill: var(--rig-steel);
+  }
+  .lid {
+    fill: var(--deck-key);
+  }
+  .engraving {
+    font: 600 17px var(--font-mono);
+    fill: var(--rig-deep);
+  }
+  .socket-id {
+    font: 600 9px var(--font-mono);
+    fill: var(--rig-slot);
+  }
+  .large {
+    font: bold 38px var(--font-sans);
+    letter-spacing: -0.08em;
+  }
+  .port-lamp {
+    fill: var(--rig-rim);
+  }
+  .receiving .port-lamp,
+  .bench [data-module="2"] .port-lamp {
+    fill: var(--deck-key);
+  }
+  .active .trace {
+    stroke: var(--deck-key);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rig [data-module] {
+      animation: seat-module 0.4s var(--ease-out) backwards;
+    }
+    .rig [data-module="1"] {
+      animation-delay: 0.05s;
+    }
+    .rig [data-module="2"] {
+      animation-delay: 0.1s;
+    }
+    @keyframes seat-module {
+      from {
+        transform: translateY(-6px);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    .active .packet {
+      animation: transmit 0.64s ease-in-out;
+    }
+    @keyframes transmit {
+      0% {
+        opacity: 1;
+        stroke-dashoffset: 8;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -100;
+      }
+    }
+  }
+  :global(.no-js) .bench figcaption {
+    display: none;
+  }
+</style>

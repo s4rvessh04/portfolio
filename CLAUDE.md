@@ -19,9 +19,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `@astrojs/sitemap` for SEO
 
 ## Analytics
-- Cloudflare Web Analytics is the only tracker. The beacon is injected manually from `src/layouts/Layout.astro` using `CLOUDFLARE_ANALYTICS_TOKEN` in `src/config.ts`, production builds only.
-- The Cloudflare dashboard must use "Enable with JS Snippet installation". If it uses automatic injection instead, the edge and the manual beacon both fire and analytics double-count.
-- Do not add Google Analytics, Google Tag Manager, or Partytown back.
+- Cloudflare Pages injects the Web Analytics beacon at the edge. Keep Web Analytics enabled in the production Pages project's Metrics settings and let it own the beacon.
+- The static homepage loads one GA4 tag on the hostname configured by Astro's `site`. The portfolio's measurement ID lives in `src/config.ts` and can be overridden at build time with `PUBLIC_GA_MEASUREMENT_ID`. Use the direct Google tag integration.
 
 ## Deployment
 - Cloudflare Pages Git integration is the only deploy path. Pushing the branch triggers the build.

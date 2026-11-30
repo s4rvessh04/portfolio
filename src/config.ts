@@ -1,5 +1,6 @@
-export const SITE_TITLE = "Sarvesh Rane — Backend Engineer | Node.js, Go, Distributed Systems";
-export const SITE_DESCRIPTION = "I'm Sarvesh — a backend engineer who loves building things that handle serious traffic without breaking a sweat. Day job at Jio, side projects in Go, and always chasing the next interesting problem.";
+export const SITE_AUTHOR = "Sarvesh Rane";
+export const SITE_TITLE = `${SITE_AUTHOR} | Backend Engineer at Jio`;
+export const SITE_DESCRIPTION = "Sarvesh Rane is a backend engineer at Jio in Navi Mumbai. Explore his production work with Node.js and PostgreSQL, plus Go projects like RelayBox.";
 export const SITE_NAME = "Sarvesh.dev";
 export const CAREER_START_DATE = "2023-12-05"; // Format: YYYY-MM-DD
-export const CLOUDFLARE_ANALYTICS_TOKEN = "f1b03c7ad51b497aad9e6f45fc464a8f";
+export const GA_MEASUREMENT_ID = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-D0RCYS318B";

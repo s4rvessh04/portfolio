@@ -2,21 +2,59 @@
 import "../styles/global.css";
 import Navbar from "../components/Navbar.astro";
 
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_NAME, CLOUDFLARE_ANALYTICS_TOKEN } from "../config";
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR, GA_MEASUREMENT_ID } from "../config";
 
 export interface Props {
 	title?: string;
+	description?: string;
+	noindex?: boolean;
 }
 
-const { title } = Astro.props;
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, site);
+const shareImage = new URL("/og-card.png", site);
+const shareImageAlt = "Sarvesh Rane, backend engineer. Portfolio highlights from RelayBox, the L4 load balancer, and Jio.";
 ---
 
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en" data-type="service" class="no-js">
 	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		{import.meta.env.PROD && !noindex && Astro.site && (
+			<script define:vars={{ hostname: Astro.site.hostname, measurementId: GA_MEASUREMENT_ID }}>
+				if (location.hostname === hostname) {
+					window.dataLayer = window.dataLayer || [];
+					window.gtag = function () {
+						window.dataLayer.push(arguments);
+					};
+					window.gtag("js", new Date());
+					window.gtag("config", measurementId);
+
+					const tag = document.createElement("script");
+					tag.async = true;
+					tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+					document.head.append(tag);
+				}
+			</script>
+		)}
+
 		<!-- Progressive enhancement: mark JS available, then apply theme before paint -->
 		<script is:inline>
 			document.documentElement.classList.replace("no-js", "js");
+			// A refresh starts a new read. Ordinary navigation keeps native anchors and history.
+			if (location.pathname === "/" && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+				const previousRestoration = history.scrollRestoration;
+				history.scrollRestoration = "manual";
+				if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+				addEventListener("pageshow", () => {
+					requestAnimationFrame(() => {
+						window.scrollTo({ top: 0, behavior: "instant" });
+						history.scrollRestoration = previousRestoration;
+					});
+				}, { once: true });
+			}
 			(function(){
 				var t = localStorage.getItem('theme');
 				if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -26,18 +64,14 @@ const { title } = Astro.props;
 				}
 			})();
 		</script>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content={SITE_DESCRIPTION} />
-		<meta name="author" content="Sarvesh Rane" />
-		<meta name="keywords" content="backend engineer, Node.js, Go, distributed systems, Kafka, Redis, PostgreSQL, Kubernetes, RBAC, OpenTelemetry" />
+		<meta name="page-type" content="service" />
+		<meta name="site-kind" content="other" />
+		<meta name="description" content={description} />
+		<meta name="author" content={SITE_AUTHOR} />
 		<meta name="color-scheme" content="light dark" />
-		<meta name="theme-color" content="#f4f3ec" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#070908" media="(prefers-color-scheme: dark)" />
-		<!-- Geo / local SEO -->
-		<meta name="geo.region" content="IN-MH" />
-		<meta name="geo.placename" content="Navi Mumbai, Maharashtra, India" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0a0906" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
 
 		<!-- Font loading: Geist Sans + Geist Mono via Google Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,74 +85,42 @@ const { title } = Astro.props;
 		<link rel="dns-prefetch" href="https://static.cloudflareinsights.com" />
 
 		<meta name="generator" content={Astro.generator} />
-		<title>{title ? title : SITE_TITLE}</title>
-		<link rel="canonical" href={Astro.url} />
+		<title>{title}</title>
+		{noindex ? (
+			<meta name="robots" content="noindex" />
+		) : (
+			<>
+				<link rel="canonical" href={canonical.href} />
+				<meta property="og:type" content="website" />
+				<meta property="og:site_name" content={SITE_AUTHOR} />
+				<meta property="og:locale" content="en_IN" />
+				<meta property="og:url" content={canonical.href} />
+				<meta property="og:title" content={title} />
+				<meta property="og:description" content={description} />
+				<meta property="og:image" content={shareImage.href} />
+				<meta property="og:image:type" content="image/png" />
+				<meta property="og:image:width" content="1200" />
+				<meta property="og:image:height" content="630" />
+				<meta property="og:image:alt" content={shareImageAlt} />
 
-		<!-- JSON-LD Structured Data -->
-		<script type="application/ld+json" set:html={JSON.stringify({
-			"@context": "https://schema.org",
-			"@type": "Person",
-			"name": "Sarvesh Rane",
-			"url": "https://sarveshrane.pages.dev",
-			"jobTitle": "Software Engineer I — Backend",
-			"description": "Backend engineer building systems that thousands rely on daily. Works primarily in Node.js and Go, with a focus on reliability, security, and making things that don't break at 3 AM.",
-			"worksFor": {
-				"@type": "Organization",
-				"name": "Jio Platforms Ltd.",
-				"url": "https://www.jio.com"
-			},
-			"sameAs": [
-				"https://github.com/s4rvessh04",
-				"https://linkedin.com/in/sarvesh-rane-80452522a",
-				"https://twitter.com/sarvessh_/"
-			],
-			"alumniOf": {
-				"@type": "CollegeOrUniversity",
-				"name": "Smt. Kashibai Navale College of Engineering, Pune"
-			},
-			"knowsAbout": [
-				"Node.js", "Express.js", "Backend Development", "REST API Design", "Microservices",
-				"Go", "Golang", "Distributed Systems",
-				"Apache Kafka", "Transactional Outbox Pattern",
-				"Redis", "PostgreSQL", "MySQL", "MongoDB",
-				"RBAC", "ABAC", "JWT", "Access Control",
-				"Layer 4 Load Balancing", "TCP", "UDP",
-				"Docker", "Kubernetes", "Azure DevOps", "CI/CD", "Nginx",
-				"Prometheus", "Grafana", "OpenTelemetry", "ELK Stack",
-				"Python", "Django", "FastAPI",
-				"TypeScript", "JavaScript", "HonoJS",
-				"DevOps", "Linux", "Sequelize", "Swagger", "OpenAPI"
-			]
-		})} />
-
-		<!-- Open Graph / Facebook -->
-		<meta property="og:type" content="website" />
-		<meta property="og:url" content={Astro.url} />
-		<meta property="og:title" content={title ? title : SITE_TITLE} />
-		<meta property="og:description" content={SITE_DESCRIPTION} />
-		<meta property="og:image" content={new URL("/og-card.png", Astro.url)} />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Sarvesh Rane — Backend Engineer | Node.js, Go, Distributed Systems" />
-<meta property="og:locale" content="en_US" />
-
-		<!-- Twitter -->
-		<meta property="twitter:card" content="summary_large_image" />
-		<meta property="twitter:url" content={Astro.url} />
-		<meta property="twitter:title" content={title ? title : SITE_TITLE} />
-		<meta property="twitter:description" content={SITE_DESCRIPTION} />
-		<meta property="twitter:image" content={new URL("/og-card.png", Astro.url)} />
-		<meta property="twitter:creator" content="@sarvessh_" />
-<meta property="twitter:site" content="@sarvessh_" />
+				<meta name="twitter:card" content="summary_large_image" />
+				<meta name="twitter:title" content={title} />
+				<meta name="twitter:description" content={description} />
+				<meta name="twitter:image" content={shareImage.href} />
+				<meta name="twitter:image:alt" content={shareImageAlt} />
+				<meta name="twitter:creator" content="@sarvessh_" />
+				<slot name="head" />
+			</>
+		)}
 	</head>
 	<body
-		class="min-h-screen antialiased overflow-x-hidden"
+		class="min-h-screen antialiased overflow-x-clip"
 		style="background-color: var(--canvas); color: var(--text-ink);"
 	>
 		<!-- Skip to content — keyboard accessibility -->
 		<a
 			href="#main-content"
-			class="fixed top-0 left-0 z-[200] px-4 py-2 text-sm font-medium -translate-y-full focus:translate-y-0"
+			class="skip-link fixed top-0 left-0 z-[200] px-4 py-2 text-sm font-medium -translate-y-full focus:translate-y-0"
 			style="background: var(--btn-primary-bg); color: var(--btn-primary-fg); transition: transform 200ms var(--ease-out); border-radius: 0 0 var(--rounded-sm) 0;"
 		>
 		Skip to content
@@ -129,127 +131,70 @@ const { title } = Astro.props;
 			<slot />
 		</main>
 
-		<!-- Status bar — Signal telemetry footer -->
-		<div id="status-bar" class="status-bar">
-			<div class="flex items-center gap-4">
-				<span class="flex items-center gap-1.5">
-					<span class="status-dot"></span>
-					<span>online</span>
-				</span>
-				<span class="status-sep">│</span>
-				<span id="status-section">hero</span>
-			</div>
-			<div class="flex items-center gap-4">
-				<span id="status-scroll" class="tabular-nums">ln 0</span>
-				<span class="status-sep">│</span>
-				<span id="status-time" class="tabular-nums"></span>
-			</div>
-		</div>
-
-		<style is:global>
-			/* Scrollbar */
-			::-webkit-scrollbar { width: 0px; }
-			html { scrollbar-width: none; }
-
-			/* NAV — transitions only after entry animation */
-			#main-nav.nav-ready {
-				transition:
-					background-color 200ms var(--ease-out),
-					backdrop-filter 200ms var(--ease-out),
-					-webkit-backdrop-filter 200ms var(--ease-out),
-					border-color 200ms var(--ease-out);
-			}
-		</style>
-
-		<!-- Status bar logic -->
 		<script>
-			// Update time
-			function updateStatusTime() {
-				const el = document.getElementById("status-time");
-				if (el) {
-					const now = new Date();
-					el.textContent =
-						now.toLocaleTimeString("en-US", {
-							hour: "2-digit",
-							minute: "2-digit",
-							second: "2-digit",
-							hour12: false,
-							timeZone: "Asia/Kolkata",
-						}) + " IST";
-				}
-			}
-			updateStatusTime();
-			setInterval(updateStatusTime, 1000);
+			const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 
-			// Update section and scroll position
-			const sections = [
-				{ id: "hero-section", label: "hero" },
-				{ id: "work-section", label: "work" },
-				{ id: "experience-section", label: "experience" },
-				{ id: "skills-section", label: "stack" },
-				{ id: "about-section", label: "about" },
-			];
-
-			function updateStatusBar() {
-				const scrollEl = document.getElementById("status-scroll");
-				const sectionEl = document.getElementById("status-section");
-
-				if (scrollEl) {
-					const pct = Math.round(
-						(window.scrollY /
-							(document.documentElement.scrollHeight - window.innerHeight)) *
-							100
-					);
-					scrollEl.textContent = `ln ${pct}%`;
-				}
-
-				if (sectionEl) {
-					let current = sections[0].label;
-					for (const s of sections) {
-						const el = document.getElementById(s.id);
-						if (el && el.getBoundingClientRect().top <= window.innerHeight / 2) {
-							current = s.label;
+			if (motion.matches && "IntersectionObserver" in window) {
+				const observer = new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						if (motion.matches && entry.boundingClientRect.top >= window.innerHeight) {
+							entry.target.classList.add("revealed");
 						}
+						observer.unobserve(entry.target);
 					}
-					sectionEl.textContent = current;
+				}, { rootMargin: "0px 0px 48px 0px" });
+
+				for (const heading of document.querySelectorAll(".reveal")) {
+					if (heading.getBoundingClientRect().top >= window.innerHeight) observer.observe(heading);
 				}
 			}
 
-			window.addEventListener("scroll", updateStatusBar, { passive: true });
-			updateStatusBar();
+			let clearSmoothFrame = 0;
+
+			document.addEventListener("click", (event) => {
+				const root = document.documentElement;
+				cancelAnimationFrame(clearSmoothFrame);
+				root.removeAttribute("data-smooth-anchor");
+
+				const pointerClick = typeof PointerEvent !== "undefined" && event instanceof PointerEvent
+					? Boolean(event.pointerType)
+					: event.detail > 0;
+				if (!motion.matches || event.defaultPrevented || event.button !== 0 || !pointerClick ||
+					event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				const link = event.target instanceof Element
+					? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+					: null;
+				if (!link?.hash || link.target || link.hasAttribute("download") ||
+					link.matches(".skip-link")) return;
+
+				let id: string;
+				try {
+					id = decodeURIComponent(link.hash.slice(1));
+				} catch {
+					return;
+				}
+				const target = document.getElementById(id);
+				if (!target) return;
+				if (!link.matches("#main-nav .nav-link, #mobile-drawer .drawer-link")) {
+					const scrollPadding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+					if (Math.abs(target.getBoundingClientRect().top - scrollPadding) > window.innerHeight) return;
+				}
+
+				root.setAttribute("data-smooth-anchor", "");
+				// Firefox dispatches touch fragment navigation after the first frame.
+				clearSmoothFrame = requestAnimationFrame(() => {
+					clearSmoothFrame = requestAnimationFrame(() => root.removeAttribute("data-smooth-anchor"));
+				});
+			});
 		</script>
 
-		<!-- Scroll reveal observer -->
-		<script>
-			const revealTargets = document.querySelectorAll(".reveal, .line-reveal");
-
-			if (!("IntersectionObserver" in window)) {
-				revealTargets.forEach((el) => el.classList.add("revealed"));
-			} else {
-				const observer = new IntersectionObserver(
-					(entries) => {
-						entries.forEach((entry) => {
-							if (entry.isIntersecting) {
-								entry.target.classList.add("revealed");
-								observer.unobserve(entry.target);
-							}
-						});
-					},
-					{ threshold: 0.08, rootMargin: "0px 0px -60px 0px" }
-				);
-
-				revealTargets.forEach((el) => observer.observe(el));
-			}
-		</script>
-
-		<!-- Cloudflare Web Analytics — production only, single beacon -->
-		{import.meta.env.PROD && (
-			<script
-				is:inline
-				defer
-				src="https://static.cloudflareinsights.com/beacon.min.js"
-				data-cf-beacon={`{"token":"${CLOUDFLARE_ANALYTICS_TOKEN}"}`}
-			/>
-		)}
+		{Astro.url.pathname !== "/" && <>
+			<link rel="stylesheet" href="/assets/system.css" />
+			<link rel="stylesheet" href="/assets/layout/layout.css" />
+			<script is:inline type="module" src="/assets/system.js"></script>
+			<script is:inline type="module" src="/assets/layout/layout.js"></script>
+		</>}
+		<link rel="stylesheet" href="/assets/motion/motion.css" />
 	</body>
 </html>

@@ -1,12 +1,6 @@
 export const githubUsername = "s4rvessh04";
 export { CAREER_START_DATE as careerStartDate } from "./config";
 
-export const benchmarks = [
-  { value: "1,185", unit: "RPS", label: "L4 load balancer" },
-  { value: "~15", unit: "µs", label: "Kafka outbox" },
-  { value: "10k+", unit: "/ day", label: "Jio transactions" },
-];
-
 export const socialLinks = [
   { title: "GitHub", link: `https://github.com/${githubUsername}`, icon: "github" },
   {
@@ -24,18 +18,26 @@ export const projects = [
     title: "RelayBox",
     github: `https://github.com/${githubUsername}/RelayBox`,
     description:
-      "I wanted to really understand the Transactional Outbox pattern, so I built one from scratch in Go. It guarantees at-least-once Kafka delivery with idempotency baked in — handles 200 req/s with ~15μs processing latency and hasn't dropped an event yet.",
+      "I built RelayBox to handle the gap between saving a change in PostgreSQL and telling Kafka about it. If delivery fails, a worker can pick up the event and try again. At 200 requests a second, processing took about 15 µs.",
     image: "/projects/relaybox.svg",
-    imageDark: "/projects/relaybox-dark.svg",
+    steps: [
+      { label: "Queue", detail: "PostgreSQL keeps the pending event in the outbox." },
+      { label: "Claim", detail: "A Go worker locks a batch of pending rows and skips rows another worker has claimed." },
+      { label: "Publish", detail: "The worker sends the event to Kafka, then marks the successful delivery in PostgreSQL." },
+    ],
     stack: ["Go", "Apache Kafka", "PostgreSQL", "Redis", "Docker", "Prometheus"],
   },
   {
     title: "Loadbalancer (L4)",
     github: `https://github.com/${githubUsername}/loadbalancer-l4`,
     description:
-      "A Layer 4 load balancer written in pure Go — no external dependencies, just the standard library. I threw 1,000 concurrent connections at it for 10 minutes straight and it handled 1,185 RPS without a single error.",
+      "I wrote a TCP proxy that takes turns sending connections to healthy servers. I tested it with 1,000 concurrent connections for ten minutes. It handled 1,185 requests a second without an error.",
     image: "/projects/loadbalancer.svg",
-    imageDark: "/projects/loadbalancer-dark.svg",
+    steps: [
+      { label: "Listen", detail: "The Go listener accepts a TCP connection on port 8080." },
+      { label: "Select", detail: "The round-robin selector advances through the backend pool and skips unhealthy servers." },
+      { label: "Forward", detail: "The proxy copies bytes between the client and the selected backend, in both directions." },
+    ],
     stack: ["Go (Standard Library)", "TCP", "UDP"],
   },
   {
@@ -43,19 +45,27 @@ export const projects = [
     github: `https://github.com/${githubUsername}/vartalap-nextjs`,
     live: "https://vartalap-nextjs.vercel.app/",
     description:
-      "Real-time chat app where messages hit everyone in the room in under 10ms. Uses Redis Pub/Sub instead of polling, so it actually feels instant. Built with Next.js and TypeScript.",
+      "Send a message in Vartalap and everyone in the room gets it in under 10 ms. I built it with Next.js and TypeScript. Pusher notifies subscribers as messages arrive, and Redis keeps the chat history.",
     image: "/projects/vartalap.svg",
-    imageDark: "/projects/vartalap-dark.svg",
-    stack: ["Next.js", "Redis (Pub/Sub)", "TypeScript"],
+    steps: [
+      { label: "Validate", detail: "The Next.js handler checks the session, the chat participants and their friendship before accepting a message." },
+      { label: "Notify", detail: "Pusher sends the incoming message to subscribers on the chat channel." },
+      { label: "Store", detail: "Redis adds the message to the chat’s sorted set using its timestamp as the score." },
+    ],
+    stack: ["Next.js", "Pusher", "Redis", "TypeScript"],
   },
   {
     title: "Budgeter",
     github: `https://github.com/${githubUsername}/Budgeter_v2`,
     live: "https://budgeter-v2-1.onrender.com",
     description:
-      "An expense tracker I built because I wanted something simple that actually shows where my money goes. Django API on the backend, React dashboard up front, one Docker command to run the whole thing.",
+      "I wanted a straight answer to “where did my money go?” So I built an expense tracker with a React dashboard and a Django API. You can run the whole thing with one Docker command.",
     image: "/projects/budgeter.svg",
-    imageDark: "/projects/budgeter-dark.svg",
+    steps: [
+      { label: "Enter", detail: "The React dashboard sends the expense amount and any shared amounts to Django." },
+      { label: "Validate", detail: "Django validates the request and takes the owner from the signed-in user." },
+      { label: "Record", detail: "The API stores the expense and links each shared amount to its expense and borrower." },
+    ],
     stack: ["React", "Django", "PostgreSQL", "Docker"],
   },
   {
@@ -63,9 +73,13 @@ export const projects = [
     github: `https://github.com/${githubUsername}/pastebin-lite`,
     live: "https://pastebin-lite-six-virid.vercel.app",
     description:
-      "A minimal pastebin that loads fast. Stores text in PostgreSQL, serves it through Vercel's edge network, and has syntax highlighting with configurable expiry. Nothing fancy, just works.",
+      "Paste some code, choose when it expires, and share the link. I built in syntax highlighting, stored the snippets in PostgreSQL, and used Vercel’s edge network to serve them quickly.",
     image: "/projects/pastebin-lite.svg",
-    imageDark: "/projects/pastebin-lite-dark.svg",
+    steps: [
+      { label: "Create", detail: "Next.js gives the paste a short ID and calculates an expiry time if you supplied a lifetime." },
+      { label: "Store", detail: "PostgreSQL stores the text and its optional time and view limits. The API returns the shareable URL." },
+      { label: "Read", detail: "One database update checks both limits and counts an allowed view. Expired or exhausted links return 404." },
+    ],
     stack: ["Next.js", "PostgreSQL", "TypeScript"],
   },
   {
@@ -73,9 +87,13 @@ export const projects = [
     github: `https://github.com/${githubUsername}/bookmarks-lite`,
     live: "https://bookmarks-lite.vercel.app",
     description:
-      "A bookmark manager where each user's data is completely isolated using Supabase Row Level Security and Google OAuth. Tabs sync in real-time across devices — no refresh needed.",
+      "Save a bookmark on one device and it shows up on your others without a refresh. I used Google OAuth for sign-in and Supabase Row Level Security to keep each person’s bookmarks private.",
     image: "/projects/bookmarks-lite.svg",
-    imageDark: "/projects/bookmarks-lite-dark.svg",
+    steps: [
+      { label: "Sign in", detail: "Google OAuth establishes the Supabase session that identifies the bookmark owner." },
+      { label: "Save", detail: "PostgreSQL row-level security checks that the new bookmark belongs to the signed-in user." },
+      { label: "Sync", detail: "Supabase Realtime delivers the change to subscribed clients so the bookmark list updates across devices." },
+    ],
     stack: ["Next.js", "PostgreSQL", "Google OAuth", "TypeScript"],
   },
 ];
@@ -87,12 +105,29 @@ export const experience = [
     period: "Dec 2023 — Present",
     location: "Navi Mumbai, Maharashtra · Full-time",
     highlights: [
-      "Took an approval process that used to take 2 days over email and turned it into a 2-hour flow — built the whole service on Node.js, now used by 5,000+ people across India.",
-      "Designed the RBAC/ABAC security model from scratch for regional hierarchies. Zero violations since launch, which I'm pretty proud of.",
-      "Built a Redis-backed engine that processes 10,000+ transactions daily at sub-second latency. It just... doesn't go down.",
-      "Led the backend for a facility assessment platform used by 10,000+ people across all Jio properties. Lots of fun data modeling challenges.",
-      "Found and fixed slow database queries by adding targeted indexes — took some critical paths from seconds to milliseconds.",
-      "Got the Star Performer award, which was a nice surprise.",
+      {
+        outcome: "Approval time fell from two days to two hours.",
+        detail: "I replaced an email chain with a Node.js service that more than 5,000 people across India now use.",
+      },
+      {
+        outcome: "Zero recorded access violations since launch.",
+        detail: "I designed the rules that govern what people can access across regions, based on their roles and attributes.",
+      },
+      {
+        outcome: "More than 10,000 transactions a day.",
+        detail: "I built a Redis-backed engine that handles that volume with response times under a second.",
+      },
+      {
+        outcome: "More than 10,000 people use the facility assessment platform.",
+        detail: "I led backend development for the platform, which is used across Jio properties.",
+      },
+      {
+        outcome: "Slow queries went from seconds to milliseconds.",
+        detail: "I added targeted database indexes for some of our slowest queries.",
+      },
+      {
+        outcome: "Jio recognised my work with a Star Performer award.",
+      },
     ],
     stack: ["Node.js", "Express", "TypeScript", "PostgreSQL", "MySQL", "Redis", "Apache Kafka", "Docker", "Kubernetes", "Azure DevOps"],
   },
@@ -100,7 +135,7 @@ export const experience = [
 
 export const skills = [
   {
-    title: "Core Stack",
+    title: "Backend",
     data: [
       { title: "Node.js (Express)" },
       { title: "JavaScript (ES6+)" },
@@ -123,7 +158,7 @@ export const skills = [
     ],
   },
   {
-    title: "Observability & Security",
+    title: "Monitoring and access",
     data: [
       { title: "ELK Stack" },
       { title: "Grafana" },
@@ -134,7 +169,7 @@ export const skills = [
     ],
   },
   {
-    title: "Other Languages",
+    title: "Other languages",
     data: [
       { title: "Go" },
       { title: "Python" },
@@ -144,7 +179,7 @@ export const skills = [
 ];
 
 export const professionalSummary = `
-I've spent the last 2+ years building the kind of backend systems that thousands of people rely on every day — approval workflows, security models, execution engines. The stuff that needs to work at 3 AM on a Saturday and can't afford to be flaky.
+I like knowing what happens after I hit send. Building my own load balancer seemed like a good way to find out.
 
-Outside of work, I write Go to scratch the systems itch. I've built a load balancer from scratch and a Kafka outbox service, mostly to understand how these things actually work under the hood. When I'm not at the terminal, I'm probably traveling somewhere or losing myself at an EDM festival.
+Away from the terminal, I like travelling and going to EDM festivals. Apparently my idea of taking a break from computers is listening to music made with them.
 `;

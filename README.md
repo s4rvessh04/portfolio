@@ -12,4 +12,4 @@ pnpm test      # build + node:test checks
 ```
 
 Deployed with Cloudflare Pages Git integration (`pnpm build`, output `dist`).
-Analytics: Cloudflare Web Analytics only, via the manual beacon in `src/layouts/Layout.astro`.
+Cloudflare Pages injects the Web Analytics beacon when Web Analytics is enabled for the project. The production homepage also sends Google Analytics 4 events to the measurement ID in `src/config.ts`. Set `PUBLIC_GA_MEASUREMENT_ID` at build time to use a different web stream.

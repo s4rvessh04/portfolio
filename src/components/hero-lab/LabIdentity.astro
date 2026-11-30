@@ -1,0 +1,54 @@
+---
+import { socialLinks } from "../../data";
+const profiles = socialLinks.filter(({ icon }) => icon === "github" || icon === "linkedin");
+const { suffix = "a" } = Astro.props;
+---
+<div class="identity">
+  <h1 id={`person-name-${suffix}`}>Sarvesh Rane</h1>
+  <p class="intro-copy">
+    <span class="role">Backend engineer in Navi Mumbai.</span>
+    I write Node.js and PostgreSQL at <a href="#experience-section">Jio</a>.
+  </p>
+  <div class="profile-links">
+    <a href="mailto:sarveshrane2000.dev@gmail.com">Email me</a>
+    {profiles.map(link => <a href={link.link} rel="me noopener noreferrer" target="_blank">{link.title}</a>)}
+  </div>
+</div>
+<style>
+  .identity { container-type: inline-size; }
+  .identity h1 {
+    max-width: 4.6em;
+    text-wrap: balance;
+    min-width: 0;
+    overflow-wrap: break-word;
+    font: 700 clamp(3.35rem, 19cqi, 6.5rem)/.88 var(--intro-display);
+    letter-spacing: -.044em;
+  }
+  .intro-copy {
+    color: var(--text-body);
+    line-height: 1.55;
+    max-width: 41ch;
+    margin-top: var(--space-lg);
+  }
+  .role {
+    display: block;
+    font: 400 clamp(1.2rem, 1.9vw, 1.65rem)/1.25 var(--folio-serif);
+    letter-spacing: -.025em;
+    color: var(--text-ink);
+    margin-bottom: var(--space-sm);
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .23em;
+  }
+  a:hover, a:focus-visible { color: var(--accent); }
+  a:active { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .profile-links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-lg); }
+  .profile-links a { font-size: .95rem; }
+  .profile-links a:first-child { font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+  @media (max-width: 700px) {
+    .identity h1 { max-width: none; font-size: clamp(2.6rem, 13.3cqi, 4.6rem); }
+  }
+</style>

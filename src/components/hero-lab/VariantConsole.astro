@@ -1,0 +1,145 @@
+---
+import LabIdentity from "./LabIdentity.astro";
+---
+<section class="hero-variant measure" aria-labelledby="person-name-b">
+  <LabIdentity suffix="b" />
+
+  <aside class="panel console" aria-label="A query console showing the outbox worker's polling query and its plan">
+    <div class="panel-head">
+      <span class="panel-title">Query console</span>
+      <span class="panel-meta">relaybox · postgres</span>
+    </div>
+
+    <ol class="code" aria-label="SQL query">
+      <li><span class="kw">EXPLAIN ANALYZE</span></li>
+      <li><span class="kw">SELECT</span> id, status</li>
+      <li><span class="kw">FROM</span> outbox_events</li>
+      <li><span class="kw">WHERE</span> status = <span class="str">'PENDING'</span></li>
+      <li><span class="kw">ORDER BY</span> created_at</li>
+      <li><span class="kw">LIMIT</span> 100</li>
+      <li><span class="kw">FOR UPDATE SKIP LOCKED</span>;</li>
+    </ol>
+
+    <div class="plan">
+      <span class="plan-label">plan</span>
+      <p class="plan-line">Limit</p>
+      <p class="plan-line nest-1">└ LockRows</p>
+      <p class="plan-line nest-2">└ <span class="hot">Index Scan</span></p>
+      <p class="plan-line nest-3">outbox_events</p>
+    </div>
+
+    <div class="prompt" aria-hidden="true"><span class="caret"></span></div>
+  </aside>
+</section>
+
+<style>
+  .hero-variant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .93fr);
+    gap: clamp(32px, 4.5vw, 88px);
+    align-items: center;
+    margin-top: 64px;
+    padding-block: clamp(48px, 5vw, 80px);
+  }
+  @media (min-width: 60rem) {
+    .hero-variant { min-height: calc(100svh - 64px); }
+  }
+  .panel {
+    min-width: 0;
+    min-height: 540px;
+    min-height: clamp(540px, 60svh, 680px);
+    display: flex;
+    flex-direction: column;
+    background: var(--deck);
+    color: var(--deck-paper);
+    border: 1px solid var(--deck-rule);
+    border-top: 3px solid var(--deck-key);
+    padding: clamp(24px, 2.4vw, 32px);
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--deck-rule);
+  }
+  .panel-title {
+    font: 500 0.95rem/1.2 var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .panel-meta {
+    font: 0.76rem/1 var(--font-mono);
+    color: var(--deck-muted);
+    white-space: nowrap;
+  }
+  .code {
+    counter-reset: line;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    font: 0.84rem/1.8 var(--font-mono);
+  }
+  .code li {
+    position: relative;
+    padding-left: 4.5ch;
+    white-space: pre;
+    overflow-wrap: anywhere;
+  }
+  .code li::before {
+    counter-increment: line;
+    content: counter(line);
+    position: absolute;
+    left: 0;
+    width: 2.6ch;
+    text-align: right;
+    color: var(--deck-muted);
+    opacity: .45;
+  }
+  .kw { color: var(--deck-key); }
+  .str { color: var(--deck-muted); }
+  .plan {
+    margin-top: auto;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--deck-rule);
+    font: 0.8rem/1.7 var(--font-mono);
+    color: var(--deck-muted);
+  }
+  .plan-label {
+    display: block;
+    margin-bottom: 8px;
+    font: 0.7rem/1 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--deck-muted);
+    opacity: .7;
+  }
+  .plan-line { margin: 0; }
+  .nest-1 { padding-left: 1.2ch; }
+  .nest-2 { padding-left: 2.4ch; }
+  .nest-3 { padding-left: 3.6ch; }
+  .hot { color: var(--deck-key); }
+  .prompt {
+    display: flex;
+    align-items: center;
+    height: 20px;
+    margin-top: 16px;
+  }
+  .caret {
+    width: 8px;
+    height: 15px;
+    background: var(--deck-key);
+    animation: blink 1.15s steps(1, end) infinite;
+  }
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @media (max-width: 700px) {
+    .hero-variant { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-xl); }
+    .panel { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .caret { animation: none; }
+  }
+</style>

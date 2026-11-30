@@ -1,0 +1,222 @@
+---
+import LabIdentity from "./LabIdentity.astro";
+---
+<section class="hero-variant measure" aria-labelledby="person-name-a">
+  <LabIdentity suffix="a" />
+
+  <aside class="panel path-panel" aria-label="The path one request takes through the system">
+    <div class="panel-head">
+      <span class="panel-title">Request path</span>
+      <span class="panel-meta"><i class="live" aria-hidden="true"></i>live</span>
+    </div>
+
+    <div class="path">
+      <div class="lane in" aria-hidden="true">
+        <span class="packet p1"></span>
+        <span class="packet p2"></span>
+        <span class="packet p3"></span>
+      </div>
+      <div class="lane out" aria-hidden="true">
+        <span class="packet r1"></span>
+      </div>
+
+      <ol class="nodes">
+        <li class="node">
+          <span class="name">client</span>
+          <span class="tag">GET /health</span>
+        </li>
+        <li class="node">
+          <span class="name">l4 balancer</span>
+          <span class="tag">round robin</span>
+        </li>
+        <li class="node">
+          <span class="name">node service</span>
+          <span class="tag">route handler</span>
+        </li>
+        <li class="node">
+          <span class="name">postgres</span>
+          <span class="tag">select … for update</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="panel-foot">
+      <span class="ok">200 OK</span>
+      <span>response returned</span>
+    </div>
+  </aside>
+</section>
+
+<style>
+  .hero-variant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .93fr);
+    gap: clamp(32px, 4.5vw, 88px);
+    align-items: center;
+    margin-top: 64px;
+    padding-block: clamp(48px, 5vw, 80px);
+  }
+  @media (min-width: 60rem) {
+    .hero-variant { min-height: calc(100svh - 64px); }
+  }
+  .panel {
+    min-width: 0;
+    min-height: 540px;
+    min-height: clamp(540px, 60svh, 680px);
+    display: flex;
+    flex-direction: column;
+    background: var(--deck);
+    color: var(--deck-paper);
+    border: 1px solid var(--deck-rule);
+    border-top: 3px solid var(--deck-key);
+    padding: clamp(24px, 2.4vw, 32px);
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--deck-rule);
+  }
+  .panel-title {
+    font: 500 0.95rem/1.2 var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .panel-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 0.76rem/1 var(--font-mono);
+    color: var(--deck-muted);
+    white-space: nowrap;
+  }
+  .live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--deck-key);
+    box-shadow: 0 0 0 0 rgba(211, 243, 136, .55);
+    animation: ping 2.4s ease-out infinite;
+  }
+  .path {
+    position: relative;
+    flex: 1;
+    display: flex;
+    padding-block: 10px;
+  }
+  .lane {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+  }
+  .lane.in { left: 10px; background: var(--deck-rule); }
+  .lane.out {
+    right: 10px;
+    background: repeating-linear-gradient(to bottom, var(--deck-rule) 0 4px, transparent 4px 9px);
+  }
+  .packet {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--deck-key);
+    box-shadow: 0 0 12px 2px rgba(211, 243, 136, .45);
+    animation: drop 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
+  }
+  .p2 { animation-delay: 1.2s; }
+  .p3 { animation-delay: 2.4s; }
+  .lane.out .packet {
+    background: var(--deck-paper);
+    box-shadow: none;
+    animation-name: rise;
+    animation-delay: 1.8s;
+  }
+  @keyframes drop {
+    0% { top: 0; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  @keyframes rise {
+    0% { top: 100%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { top: 0; opacity: 0; }
+  }
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(211, 243, 136, .5); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(211, 243, 136, 0); }
+  }
+  .nodes {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 30px;
+    list-style: none;
+  }
+  .node {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .node::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: .4em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--deck-key);
+    box-shadow: 0 0 0 3px var(--deck);
+  }
+  .node::after {
+    content: "";
+    position: absolute;
+    right: -24px;
+    top: .45em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--deck-rule);
+  }
+  .name {
+    font: 500 0.98rem/1.3 var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .tag {
+    font: 0.76rem/1.3 var(--font-mono);
+    color: var(--deck-muted);
+    text-align: right;
+  }
+  .panel-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--deck-rule);
+    font: 0.76rem/1 var(--font-mono);
+    color: var(--deck-muted);
+  }
+  .ok { color: var(--deck-key); }
+  @media (max-width: 700px) {
+    .hero-variant { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-block: var(--space-xl); }
+    .panel { min-height: 0; }
+    .nodes { gap: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .packet, .live { animation: none; }
+    .packet { opacity: .9; top: 40%; }
+    .lane.out .packet { top: 60%; }
+  }
+</style>

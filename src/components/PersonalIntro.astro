@@ -1,0 +1,82 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/profile.webp";
+import { socialLinks } from "../data";
+const email = socialLinks.find(link => link.icon === "gmail")!.link;
+---
+<section id="hero-section" class="hero personal-intro measure" data-enter aria-labelledby="person-name">
+  <div class="wrap intro-grid">
+    <div class="identity">
+      <div class="intro-text">
+        <p class="profession">Backend engineer in Navi Mumbai</p>
+        <h1 id="person-name">Sarvesh Rane</h1>
+        <p class="intro-copy">At Jio, I build the software people use to approve requests and manage access across regions. After work, I write Go to see what happens between a request and a response.</p>
+      </div>
+      <div class="profile-links">
+        <a class="work-link" href="#work-section">Explore my projects <span aria-hidden="true">↓</span></a>
+        <a href={email}>Email me <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="portrait">
+      <Image
+        src={portrait}
+        alt="Sarvesh Rane"
+        format="webp"
+        width={480}
+        widths={[256, 384, 480, 640, 896, portrait.width]}
+        sizes="(max-width: 400px) calc(100vw - 40px), (max-width: 700px) 90vw, (max-width: 1290px) 35vw, 446px"
+        priority
+      />
+    </div>
+  </div>
+  <div class="intro-foot"><span>Jio Platforms Ltd.</span><span>Node.js / PostgreSQL / Go</span></div>
+</section>
+<style>
+  @font-face {
+    font-family: "Bricolage Name";
+    src: url("/fonts/bricolage-name.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  .personal-intro { min-height:100svh; display:grid; grid-template-rows:1fr auto; padding-top:64px; }
+  .intro-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:clamp(32px,7vw,110px); align-items:center; padding-block:clamp(40px,7vh,100px); }
+  .profession,.intro-foot {font:500 .78rem/1.5 var(--font-mono); }
+  .profession { display:flex; align-items:center; gap:.8em; color:var(--text-body); }
+  .profession::before { content:""; width:22px; height:2px; background:var(--accent); }
+  .identity h1 { font:700 clamp(5rem,8.6vw,8.3rem)/.92 var(--intro-display); letter-spacing:-.065em; max-width:5em; word-break:normal; overflow-wrap:normal; margin:24px 0; }
+  .intro-copy { max-width:39ch; font:400 clamp(1.08rem,1.45vw,1.36rem)/1.53 var(--font-sans); color:var(--text-body); }
+  .profile-links { display:flex; align-items:center; flex-wrap:wrap; gap:28px; margin-top:30px; }
+  .profile-links a { display:inline-flex; gap:14px; align-items:center; min-height:46px; font:550 .94rem var(--font-sans); }
+  .profile-links a:hover {text-decoration:underline;text-underline-offset:4px}
+  .work-link { background:var(--btn-primary-bg); color:var(--btn-primary-fg); padding:0 18px; border-radius:3px; }
+  .portrait { overflow:hidden; background:var(--hairline-soft); }
+  .portrait img {width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;filter:grayscale(1);}
+  .intro-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:22px 0 25px; border-block:1px solid var(--olive-rule); color:var(--text-mute); }
+  @media(max-width:700px){
+    .intro-grid {grid-template-columns:1fr; align-content:center; gap:24px; padding:32px 0 24px;}
+    .identity h1 {max-width:none;font-size:clamp(2.9rem,13vw,5rem); margin:14px 0;}
+    .portrait img {aspect-ratio:1.7; max-height:36svh;object-position:50% 35%;}
+    .profile-links {margin-top:16px;}
+    .intro-foot {font-size:.67rem;padding-block:12px;}
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-text { animation: intro-in 420ms var(--ease-out) backwards; }
+    .portrait { animation: portrait-in 380ms var(--ease-out) 70ms backwards; }
+    .profile-links a { transition: transform 160ms var(--ease-out); }
+    .profile-links a:active { transform: translateY(1px); }
+    @keyframes intro-in {
+      from { opacity: .08; transform: translateY(20px); }
+    }
+    @keyframes portrait-in {
+      from { opacity: .18; transform: translateY(14px); }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .profile-links a:hover { transform: translateY(-2px); }
+    .profile-links a:active { transform: translateY(1px); }
+    .portrait img { transition: transform 240ms var(--ease-out); }
+    .portrait:hover img { transform: scale(1.025); }
+    .work-link span { transition: translate 160ms var(--ease-out); }
+    .work-link:hover span { translate: 0 3px; }
+  }
+</style>

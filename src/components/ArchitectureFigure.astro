@@ -1,0 +1,159 @@
+---
+interface Props {
+  title: string;
+  image: string;
+  steps: readonly { label: string; detail: string }[];
+}
+const { title, image, steps } = Astro.props;
+---
+
+<figure class="architecture" data-architecture>
+  <img
+    src={image}
+    width="640"
+    height="268"
+    loading="lazy"
+    decoding="async"
+    alt={`${title} architecture, from ${steps.map((s) => s.label).join(" to ")}.`}
+  />
+  <figcaption>
+    <div
+      class="selectors"
+      role="group"
+      aria-label={`Trace the stages of ${title}`}
+    >
+      {steps.map((step, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"}>
+          <span aria-hidden="true">{i + 1}</span>
+          {step.label}
+        </button>
+      ))}
+    </div>
+    <ol class="explanation" aria-live="polite">
+      {steps.map((step) => (
+        <li>
+          <strong>{step.label}. </strong>
+          {step.detail}
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>(
+    "[data-architecture]",
+  )) {
+    const controls = Array.from(figure.querySelectorAll("button"));
+    const captions = figure.querySelectorAll("li");
+    const drawing = figure.querySelector("img")!;
+    const source = drawing.getAttribute("src");
+    function select(active: number) {
+      controls.forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(index === active));
+        captions[index].hidden = index !== active;
+      });
+      drawing.src = source + "#step-" + active;
+    }
+    controls.forEach((button, i) =>
+      button.addEventListener("click", () => select(i)),
+    );
+    captions.forEach((caption, i) => (caption.hidden = i !== 0));
+    figure.classList.add("interactive");
+  }
+</script>
+<style>
+  .architecture {
+    border: 1px solid var(--hairline);
+    margin: 0;
+    background: var(--canvas-elevated);
+  }
+  .architecture img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  :global([data-theme="dark"]) .architecture img {
+    color-scheme: dark;
+  }
+  :global([data-theme="light"]) .architecture img {
+    color-scheme: light;
+  }
+  figcaption {
+    padding: 14px clamp(12px, 2vw, 24px) 18px;
+    border-top: 1px solid var(--hairline);
+  }
+  .selectors {
+    display: none;
+  }
+  .interactive .selectors {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 0.86rem;
+    cursor: pointer;
+    color: var(--text-body);
+  }
+  button span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  button:hover {
+    border-color: var(--hover-border);
+  }
+  button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text-ink);
+  }
+  .explanation {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+  .explanation li + li {
+    margin-top: 5px;
+  }
+  .interactive .explanation li {
+    margin: 0;
+  }
+  .interactive .explanation strong {
+    display: none;
+  }
+  li[hidden] {
+    display: none;
+  }
+  @media (min-width: 761px) {
+    .interactive .explanation {
+      min-height: 3.1em;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-pressed="true"]:not(:focus-visible) {
+      transition: background-color 120ms var(--ease-out);
+    }
+    .interactive li:not([hidden]) {
+      animation: stage-caption 0.22s ease-out;
+    }
+    @keyframes stage-caption {
+      from {
+        opacity: 0.3;
+        transform: translateY(3px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+</style>

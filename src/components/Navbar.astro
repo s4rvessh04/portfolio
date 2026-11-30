@@ -4,9 +4,9 @@ import Navlink from "./Navlink.astro";
 import { socialLinks } from "../data";
 
 const links = [
-	{ href: "#work-section", label: "Work" },
+	{ href: "#work-section", label: "Projects" },
 	{ href: "#experience-section", label: "Experience" },
-	{ href: "#skills-section", label: "Stack" },
+	{ href: "#skills-section", label: "Toolkit" },
 	{ href: "#about-section", label: "About" },
 ];
 ---
@@ -60,15 +60,6 @@ const links = [
 						<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
 					</svg>
 				</button>
-				<a
-					href={socialLinks[0].link}
-					target="_blank"
-					rel="noopener noreferrer me"
-					class="btn-nav btn-nav-primary"
-					id="nav-github-btn"
-				>
-					GitHub
-				</a>
 			</div>
 		</div>
 
@@ -123,6 +114,7 @@ const links = [
 <!-- Mobile drawer -->
 <aside
 	id="mobile-drawer"
+	inert
 	class="drawer"
 	aria-hidden="true"
 >
@@ -157,16 +149,11 @@ const links = [
 	<nav class="flex-1 flex flex-col px-4 pt-6 pb-6 overflow-y-auto">
 		<ul class="flex flex-col gap-1 mb-8" role="list">
 			{
-				links.map(({ href, label }, idx) => (
+				links.map(({ href, label }) => (
 					<li role="listitem">
 						<a
 							href={href}
 							class="drawer-link flex items-center justify-between px-3 py-3 rounded-md"
-							style={`opacity: 0; transform: translateX(16px); transition: opacity 250ms var(--ease-out) ${
-								60 + idx * 50
-							}ms, transform 250ms var(--ease-out) ${
-								60 + idx * 50
-							}ms;`}
 						>
 							<span>{label}</span>
 							<svg
@@ -192,13 +179,8 @@ const links = [
 				<a
 					href="mailto:sarveshrane2000.dev@gmail.com"
 					class="drawer-link flex items-center justify-between px-3 py-3 rounded-md"
-					style={`opacity: 0; transform: translateX(16px); transition: opacity 250ms var(--ease-out) ${
-						60 + links.length * 50
-					}ms, transform 250ms var(--ease-out) ${
-						60 + links.length * 50
-					}ms;`}
 				>
-					<span>Contact</span>
+					<span>Email me</span>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						width="14"
@@ -304,95 +286,63 @@ const links = [
 </script>
 
 <script>
-	// Dynamic navbar: transparent at top, frosted glass on scroll
-	let navReady = false;
-	function updateNav() {
-		const nav = document.getElementById("main-nav");
-		if (!nav) return;
-		if (window.scrollY > 60) {
-			nav.style.background = "var(--nav-bg)";
-			nav.style.backdropFilter = "blur(12px) saturate(1.4)";
-			nav.style.webkitBackdropFilter = "blur(12px) saturate(1.4)";
-			nav.style.borderBottom = "1px solid var(--hairline)";
-		} else {
-			nav.style.background = "transparent";
-			nav.style.backdropFilter = "none";
-			nav.style.webkitBackdropFilter = "none";
-			nav.style.borderBottom = "1px solid transparent";
-		}
-	}
-	setTimeout(() => {
-		const nav = document.getElementById("main-nav");
-		if (nav) nav.classList.add("nav-ready");
-		navReady = true;
-		updateNav();
-	}, 1200);
-	window.addEventListener("scroll", () => {
-		if (navReady) updateNav();
-	}, { passive: true });
-
 	// Mobile drawer logic
 	const menuToggle = document.getElementById("menu-toggle");
 	const drawerClose = document.getElementById("drawer-close");
 	const drawer = document.getElementById("mobile-drawer");
 	const overlay = document.getElementById("mobile-drawer-overlay");
 
-	function openDrawer() {
+	function setImmediateMotion(immediate: boolean) {
+		drawer?.toggleAttribute("data-instant", immediate);
+		overlay?.toggleAttribute("data-instant", immediate);
+	}
+
+	function openDrawer(immediate: boolean) {
+		setImmediateMotion(immediate);
 		document.body.classList.add("menu-open");
 		document.body.style.overflow = "hidden";
 		if (drawer) {
-			drawer.style.transform = "translateX(0)";
+			drawer.inert = false;
 			drawer.setAttribute("aria-hidden", "false");
+			drawerClose?.focus({ preventScroll: true });
 		}
 		if (overlay) {
-			overlay.style.background = "rgba(0,0,0,0.32)";
 			overlay.style.pointerEvents = "auto";
 		}
 		if (menuToggle) menuToggle.setAttribute("aria-expanded", "true");
-		document.querySelectorAll(".drawer-link").forEach((link) => {
-			(link as HTMLElement).style.opacity = "1";
-			(link as HTMLElement).style.transform = "translateX(0)";
-		});
 	}
 
-	function closeDrawer() {
+	function closeDrawer(immediate: boolean) {
+		setImmediateMotion(immediate);
 		document.body.classList.remove("menu-open");
 		document.body.style.overflow = "";
 		if (drawer) {
-			drawer.style.transform = "translateX(100%)";
+			menuToggle?.focus({ preventScroll: true });
+			drawer.inert = true;
 			drawer.setAttribute("aria-hidden", "true");
 		}
 		if (overlay) {
-			overlay.style.background = "rgba(0,0,0,0)";
 			overlay.style.pointerEvents = "none";
 		}
 		if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
-		setTimeout(() => {
-			document.querySelectorAll(".drawer-link").forEach((link) => {
-				(link as HTMLElement).style.opacity = "0";
-				(link as HTMLElement).style.transform = "translateX(16px)";
-			});
-		}, 300);
 	}
 
-	menuToggle?.addEventListener("click", () => {
+	menuToggle?.addEventListener("click", (event) => {
 		const isOpen = document.body.classList.contains("menu-open");
-		isOpen ? closeDrawer() : openDrawer();
+		isOpen ? closeDrawer(event.detail === 0) : openDrawer(event.detail === 0);
 	});
 
-	drawerClose?.addEventListener("click", closeDrawer);
-	overlay?.addEventListener("click", closeDrawer);
+	drawerClose?.addEventListener("click", (event) => closeDrawer(event.detail === 0));
+	overlay?.addEventListener("click", () => closeDrawer(false));
 
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape" && document.body.classList.contains("menu-open")) {
-			closeDrawer();
+			closeDrawer(true);
 		}
 	});
 
 	document.querySelectorAll("#mobile-drawer a[href^='#']").forEach((link) => {
-		link.addEventListener("click", () => {
-			closeDrawer();
-		});
+		link.addEventListener("click", () => closeDrawer(true));
 	});
 
 	// Focus trap inside mobile drawer
@@ -412,4 +362,34 @@ const links = [
 			first.focus();
 		}
 	});
+</script>
+
+<script>
+  const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>(".nav-link[href^='#'], .drawer-link[href^='#']")];
+  const sections = [...new Set(sectionLinks.map(link => document.getElementById(link.hash.slice(1))))]
+    .filter((section): section is HTMLElement => section !== null);
+
+  if (sections.length && "IntersectionObserver" in window) {
+    let observer: IntersectionObserver | undefined;
+
+    const observeReadingLine = () => {
+      observer?.disconnect();
+      const height = document.documentElement.clientHeight;
+      const line = Math.round(height * 0.25);
+      observer = new IntersectionObserver(() => {
+        const current = sections.find(section => {
+          const rect = section.getBoundingClientRect();
+          return rect.top <= line && rect.bottom > line;
+        });
+        for (const link of sectionLinks) {
+          if (current && link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      }, { rootMargin: `-${line}px 0px -${height - line - 1}px 0px` });
+      sections.forEach(section => observer?.observe(section));
+    };
+
+    observeReadingLine();
+    window.addEventListener("resize", observeReadingLine);
+  }
 </script>
